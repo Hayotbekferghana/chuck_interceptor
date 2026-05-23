@@ -5,11 +5,15 @@ import 'package:chuck_interceptor/model/chuck_http_call.dart';
 import 'package:chuck_interceptor/core/chuck_core.dart';
 import 'package:chuck_interceptor/core/chuck_dio_interceptor.dart';
 import 'package:chuck_interceptor/core/chuck_http_client_adapter.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
-class Chuck {
+// Chuck holds mutable state (navigator key can be reassigned via
+// setNavigatorKey), so it can't be fully immutable like Equatable expects.
+// ignore: must_be_immutable
+class Chuck extends Equatable {
   /// Should user be notified with notification if there's new request catched
   /// by Chuck
   final bool showNotification;
@@ -67,6 +71,30 @@ class Chuck {
     _ChuckCore.navigatorKey = navigatorKey;
   }
 
+  /// Returns a copy of this Chuck with the given fields replaced.
+  /// Note: this creates a fresh instance with a new ChuckCore (captured calls
+  /// are not carried over). The current navigator key is preserved unless
+  /// overridden.
+  Chuck copyWith({
+    GlobalKey<NavigatorState>? navigatorKey,
+    bool? showNotification,
+    bool? showInspectorOnShake,
+    bool? darkTheme,
+    String? notificationIcon,
+    int? maxCallsCount,
+    TextDirection? directionality,
+  }) {
+    return Chuck(
+      navigatorKey: navigatorKey ?? _navigatorKey,
+      showNotification: showNotification ?? this.showNotification,
+      showInspectorOnShake: showInspectorOnShake ?? this.showInspectorOnShake,
+      darkTheme: darkTheme ?? this.darkTheme,
+      notificationIcon: notificationIcon ?? this.notificationIcon,
+      maxCallsCount: maxCallsCount ?? this.maxCallsCount,
+      directionality: directionality ?? this.directionality,
+    );
+  }
+
   /// Get currently used navigation key
   GlobalKey<NavigatorState>? getNavigatorKey() {
     return _navigatorKey;
@@ -108,4 +136,15 @@ class Chuck {
     assert(ChuckHttpCall.response != null, "Http call response can't be null");
     _ChuckCore.addCall(ChuckHttpCall);
   }
+
+  @override
+  List<Object?> get props => [
+        _navigatorKey,
+        showNotification,
+        showInspectorOnShake,
+        darkTheme,
+        notificationIcon,
+        maxCallsCount,
+        directionality,
+      ];
 }
