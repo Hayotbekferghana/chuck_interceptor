@@ -12,8 +12,12 @@ class ChuckStatsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: chuckCore.directionality ?? Directionality.of(context),
-      child: Theme(
-        data: ThemeData(brightness: chuckCore.brightness),
+      child: ValueListenableBuilder<Brightness>(
+        valueListenable: chuckCore.brightnessListenable,
+        builder: (context, brightness, child) => Theme(
+          data: ThemeData(brightness: brightness),
+          child: child!,
+        ),
         child: Scaffold(
           appBar: AppBar(
             title: const Text("Chuck - HTTP Inspector - Stats"),

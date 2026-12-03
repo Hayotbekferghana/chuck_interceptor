@@ -44,6 +44,11 @@ class JsonObjectViewer extends StatefulWidget {
 class JsonObjectViewerState extends State<JsonObjectViewer> {
   Map<String, bool> openFlag = {};
 
+  /// JSON key colour that stays readable in both themes (the viewer sits under
+  /// the inspector's Theme(brightness:)). Was hardcoded black → invisible in dark.
+  Color get _keyColor =>
+      Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black;
+
   @override
   Widget build(BuildContext context) {
     if (widget.notRoot) {
@@ -104,13 +109,13 @@ class JsonObjectViewerState extends State<JsonObjectViewer> {
                 ? SelectableText(
                     entry.key,
                     style: TextStyle(
-                      color: Colors.black,
+                      color: _keyColor,
                     ),
                   )
                 : SelectableText(
                     entry.key,
                     style: TextStyle(
-                      color: entry.value == null ? Colors.grey : Colors.black,
+                      color: entry.value == null ? Colors.grey : _keyColor,
                     ),
                   ),
             const Text(
@@ -297,6 +302,9 @@ class JsonArrayViewer extends StatefulWidget {
 class _JsonArrayViewerState extends State<JsonArrayViewer> {
   late List<bool> openFlag;
 
+  Color get _keyColor =>
+      Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black;
+
   @override
   Widget build(BuildContext context) {
     if (widget.notRoot) {
@@ -370,7 +378,7 @@ class _JsonArrayViewerState extends State<JsonArrayViewer> {
                 : Text(
                     '[$i]',
                     style: TextStyle(
-                      color: content == null ? Colors.grey : Colors.black,
+                      color: content == null ? Colors.grey : _keyColor,
                     ),
                   ),
             const Text(
@@ -391,7 +399,7 @@ class _JsonArrayViewerState extends State<JsonArrayViewer> {
   }
 
   Widget getInkWell(int index) {
-    return Text('[$index]', style: TextStyle(color: Colors.black));
+    return Text('[$index]', style: TextStyle(color: _keyColor));
   }
 
   Widget getValueWidget(dynamic content, int index) {

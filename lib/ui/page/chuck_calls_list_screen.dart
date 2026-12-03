@@ -40,8 +40,12 @@ class _ChuckCallsListScreenState extends State<ChuckCallsListScreen> {
     return Directionality(
       textDirection:
           widget._chuckCore.directionality ?? Directionality.of(context),
-      child: Theme(
-        data: ThemeData(brightness: widget._chuckCore.brightness),
+      child: ValueListenableBuilder<Brightness>(
+        valueListenable: widget._chuckCore.brightnessListenable,
+        builder: (context, brightness, child) => Theme(
+          data: ThemeData(brightness: brightness),
+          child: child!,
+        ),
         child: Scaffold(
           appBar: AppBar(
             title: _searchEnabled ? _buildSearchField() : _buildTitleWidget(),
@@ -313,9 +317,7 @@ class _ChuckCallsListScreenState extends State<ChuckCallsListScreen> {
       context: context,
       builder: (BuildContext buildContext) {
         return Theme(
-          data: ThemeData(
-            brightness: Brightness.light,
-          ),
+          data: ThemeData(brightness: widget._chuckCore.brightness),
           child: AlertDialog(
             title: const Text("Select filter"),
             content: StatefulBuilder(builder: (context, setState) {

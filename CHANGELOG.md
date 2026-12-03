@@ -1,3 +1,8 @@
+## 2.1.8
+
+* Inspector brightness is now mutable and observable (`ChuckCore.brightnessListenable`, `Chuck.setDarkMode(bool)`): the host app can make an already-open inspector follow its light/dark theme. The sort dialog no longer forces light.
+* JSON preview keys follow the theme (were hardcoded black, invisible in dark mode).
+
 ## 2.1.7
 
 * Updated dependencies.

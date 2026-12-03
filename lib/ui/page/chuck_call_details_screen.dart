@@ -33,8 +33,12 @@ class _ChuckCallDetailsScreenState extends State<ChuckCallDetailsScreen>
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: widget.core.directionality ?? Directionality.of(context),
-      child: Theme(
-        data: ThemeData(brightness: widget.core.brightness),
+      child: ValueListenableBuilder<Brightness>(
+        valueListenable: widget.core.brightnessListenable,
+        builder: (context, brightness, child) => Theme(
+          data: ThemeData(brightness: brightness),
+          child: child!,
+        ),
         child: StreamBuilder<List<ChuckHttpCall>>(
           stream: widget.core.callsSubject,
           initialData: [widget.call],

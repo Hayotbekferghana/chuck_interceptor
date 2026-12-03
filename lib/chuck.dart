@@ -71,6 +71,11 @@ class Chuck extends Equatable {
     _ChuckCore.navigatorKey = navigatorKey;
   }
 
+  /// Live-update the inspector brightness so it follows the host app theme.
+  /// Unlike [darkTheme] (fixed at construction), this updates an already-open
+  /// inspector via [ChuckCore.brightnessListenable].
+  void setDarkMode(bool isDark) => _ChuckCore.setDarkMode(isDark);
+
   /// Returns a copy of this Chuck with the given fields replaced.
   /// Note: this creates a fresh instance with a new ChuckCore (captured calls
   /// are not carried over). The current navigator key is preserved unless

@@ -39,7 +39,10 @@ class ChuckCore {
 
   late FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;
   GlobalKey<NavigatorState>? navigatorKey;
-  Brightness _brightness = Brightness.light;
+  /// Current inspector brightness. Mutable + observable so the host app can
+  /// make an already-open inspector follow its light/dark theme.
+  final ValueNotifier<Brightness> brightnessListenable =
+      ValueNotifier<Brightness>(Brightness.light);
   bool _isInspectorOpened = false;
   ShakeDetector? _shakeDetector;
   StreamSubscription<dynamic>? _callsSubscription;
@@ -69,7 +72,8 @@ class ChuckCore {
         shakeThresholdGravity: 5,
       );
     }
-    _brightness = darkTheme ? Brightness.dark : Brightness.light;
+    brightnessListenable.value =
+        darkTheme ? Brightness.dark : Brightness.light;
   }
 
   /// Dispose subjects and subscriptions
@@ -77,10 +81,15 @@ class ChuckCore {
     callsSubject.close();
     _shakeDetector?.stopListening();
     _callsSubscription?.cancel();
+    brightnessListenable.dispose();
   }
 
   /// Get currently used brightness
-  Brightness get brightness => _brightness;
+  Brightness get brightness => brightnessListenable.value;
+
+  /// Live-update the inspector brightness so it follows the host app theme.
+  void setDarkMode(bool isDark) => brightnessListenable.value =
+      isDark ? Brightness.dark : Brightness.light;
 
   void _initializeNotificationsPlugin() {
     _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
@@ -292,6 +301,6 @@ class ChuckCore {
 
   /// Save all calls to file
   void saveHttpRequests(BuildContext context) {
-    ChuckSaveHelper.saveCalls(context, callsSubject.value, _brightness);
+    ChuckSaveHelper.saveCalls(context, callsSubject.value, brightness);
   }
 }
